@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import { supabase } from '../shared/supabaseClient';
+
+export default function PlaceOrder() {
+  const [order, setOrder] = useState({
+    shop_name: '',
+    category: 'Food',
+    item_details: '',
+    estimated_price: ''
+  });
+
+  const handleOrder = async (e) => {
+    e.preventDefault();
+    const { data, error } = await supabase
+      .from('orders')
+      .insert([{ ...order, customer_id: supabase.auth.user().id }]);
+    
+    if (error) alert(error.message);
+    else alert("Order placed! A rider will be assigned shortly.");
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans">
+      {/* Navbar */}
+      <nav className="p-5 bg-white flex justify-between items-center shadow-sm">
+        <h1 className="text-2xl font-bold text-orange-500">Bringo</h1>
+        <button className="bg-black text-white px-4 py-2 rounded-full">My Orders</button>
+      </nav>
+
+      <main className="max-w-2xl mx-auto py-10 px-4">
+        <h2 className="text-3xl font-bold mb-2">Bring Anything Nearby</h2>
+        <p className="text-gray-500 mb-8">Groceries, Medicine, or Food — we fetch it for you.</p>
+
+        <form onSubmit={handleOrder} className="bg-white p-8 rounded-2xl shadow-xl space-y-6">
+          <div>
+            <label className="block text-sm font-semibold mb-2">Shop/Restaurant Name</label>
+            <input 
+              className="w-full border-gray-200 border p-3 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none"
+              placeholder="e.g. Star Bakery"
+              onChange={(e) => setOrder({...order, shop_name: e.target.value})}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-semibold mb-2">Category</label>
+              <select 
+                className="w-full border-gray-200 border p-3 rounded-xl"
+                onChange={(e) => setOrder({...order, category: e.target.value})}
+              >
+                <option>Food</option>
+                <option>Medicine</option>
+                <option>Grocery</option>
+                <option>Parcel</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold mb-2">Est. Price (₹)</label>
+              <input 
+                type="number"
+                className="w-full border-gray-200 border p-3 rounded-xl"
+                placeholder="500"
+                onChange={(e) => setOrder({...order, estimated_price: e.target.value})}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold mb-2">What do you need?</label>
+            <textarea 
+              className="w-full border-gray-200 border p-3 rounded-xl h-32"
+              placeholder="List items here..."
+              onChange={(e) => setOrder({...order, item_details: e.target.value})}
+            />
+          </div>
+
+          <div className="bg-orange-50 p-4 rounded-xl">
+            <div className="flex justify-between font-bold text-orange-700">
+              <span>Delivery Fee</span>
+              <span>₹40.00</span>
+            </div>
+          </div>
+
+          <button className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
+            Place Order
+          </button>
+        </form>
+      </main>
+    </div>
+  );
+}
